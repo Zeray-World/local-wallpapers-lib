@@ -1,0 +1,48 @@
+{
+  "name": "local-wallpapers",
+  "version": "0.1.0",
+  "description": "Scan local wallpapers on this machine and return a {name: absolute_path} dictionary.",
+  "license": "MIT",
+  "author": "Zeray",
+  "homepage": "https://github.com/Zeray-World/local-wallpapers#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Zeray-World/local-wallpapers.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Zeray-World/local-wallpapers/issues"
+  },
+  "type": "module",
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/esm/index.js",
+      "require": "./dist/cjs/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/build.mjs && node --test",
+    "prepublishOnly": "node scripts/build.mjs"
+  },
+  "keywords": [
+    "wallpaper",
+    "wallpaper-engine",
+    "windows",
+    "desktop",
+    "spotlight"
+  ],
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.0"
+  }
+}
