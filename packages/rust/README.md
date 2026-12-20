@@ -20,4 +20,4 @@ fn main() -> Result<(), local_wallpapers::Error> {
 - Results are returned as `BTreeMap<String, String>` (sorted by key).
 - `thumbnail` feature (enabled by default) adds `make_video_thumbnail`,
   which needs `ffmpeg` in `PATH` (`ffprobe` is optional).
-- Windows scanning in v0.1.1; helpers work on any platform.
+- Windows scanning in v0.1.2; helpers work on any platform.

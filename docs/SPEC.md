@@ -1,6 +1,6 @@
 # local-wallpapers Specification
 
-Version: `0.1.1`
+Version: `0.1.2`
 
 This document is the single source of truth for every language binding
 (Python, TypeScript/JavaScript, Rust). If an implementation disagrees with this
@@ -13,7 +13,7 @@ shared fixtures in `shared/fixtures/`.
 and exposes them as a simple `{name: absolute_path}` dictionary, plus small
 helpers to reverse, filter, export and preview them.
 
-- Scanning (`get_wallpapers`) is implemented for **Windows** in v0.1.1.
+- Scanning (`get_wallpapers`) is implemented for **Windows** in v0.1.2.
   Other platforms raise `UnsupportedPlatformError`.
 - Helpers that only work on a dictionary (`reverse_wallpapers`,
   `filter_wallpapers`, `export_wallpapers`) and `make_video_thumbnail` are

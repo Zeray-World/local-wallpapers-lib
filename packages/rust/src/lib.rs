@@ -23,4 +23,4 @@ pub use crate::workshop::{
     open_workshop_item, wait_for_workshop_item, wait_for_workshop_item_with, workshop_url,
 };
 
-pub const VERSION: &str = "0.1.1";
+pub const VERSION: &str = "0.1.2";

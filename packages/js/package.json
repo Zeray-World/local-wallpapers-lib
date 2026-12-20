@@ -1,6 +1,6 @@
 {
   "name": "local-wallpapers",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Scan local wallpapers on this machine and return a {name: absolute_path} dictionary.",
   "license": "MIT",
   "author": "Zeray",

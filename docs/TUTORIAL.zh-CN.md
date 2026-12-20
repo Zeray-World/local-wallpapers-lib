@@ -42,7 +42,7 @@
 
 | 能力 | Windows | macOS / Linux |
 | --- | --- | --- |
-| `get_wallpapers` 扫描 | ✅ v0.1.1 完整实现 | ❌ 抛出 `UnsupportedPlatformError` |
+| `get_wallpapers` 扫描 | ✅ v0.1.2 完整实现 | ❌ 抛出 `UnsupportedPlatformError` |
 | `reverse_wallpapers` / `filter_wallpapers` / `export_wallpapers` | ✅ | ✅ |
 | `make_video_thumbnail` | ✅ | ✅ |
 | `open_workshop_item` / `wait_for_workshop_item` | ✅ | ✅（打开链接用系统默认方式） |
@@ -110,7 +110,7 @@ local-wallpapers = { path = "./packages/rust" }
 - 默认开启 `thumbnail` feature（`make_video_thumbnail`）。只要核心功能可以关闭：
 
 ```toml
-local-wallpapers = { version = "0.1.1", default-features = false }
+local-wallpapers = { version = "0.1.2", default-features = false }
 ```
 
 ---
@@ -666,7 +666,7 @@ extra_dirs        = [root/extra]
 确认 Steam 安装在默认位置或已写入注册表，并且 `steamapps\workshop\content\431960` 存在。也可以显式传 `workshop_dirs`。注意工坊条目必须先通过 Steam 下载到本地才会被扫描到。
 
 **Q2：为什么 `get_wallpapers()` 在 macOS / Linux 报 `UnsupportedPlatformError`？**
-v0.1.1 的扫描只实现了 Windows。反转、筛选、导出、缩略图、工坊轮询在任意平台都可用。
+v0.1.2 的扫描只实现了 Windows。反转、筛选、导出、缩略图、工坊轮询在任意平台都可用。
 
 **Q3：缩略图报 `ffmpeg not found in PATH`？**
 安装 ffmpeg 并确保 `ffmpeg` 在 `PATH` 中（`ffprobe` 可选，缺失时会自动回退用 `ffmpeg` 解析时长），或者通过 `ffmpeg_path` / `ffprobe_path` 指定完整路径。
@@ -809,8 +809,8 @@ python scripts/release.py --publish --target python
 `.github/workflows/publish.yml` 在推送 `v*` 标签时触发，依次发布三个渠道：
 
 ```bash
-git tag v0.1.1
-git push origin v0.1.1
+git tag v0.1.2
+git push origin v0.1.2
 ```
 
 需要在 GitHub 仓库配置：

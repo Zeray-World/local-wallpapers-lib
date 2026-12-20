@@ -149,7 +149,7 @@ fn main() -> Result<(), local_wallpapers::Error> {
 
 ## 平台支持
 
-- **扫描（`get_wallpapers`）**：v0.1.1 仅实现 Windows，其他平台抛出 `UnsupportedPlatformError`。
+- **扫描（`get_wallpapers`）**：v0.1.2 仅实现 Windows，其他平台抛出 `UnsupportedPlatformError`。
 - **字典辅助函数、缩略图、工坊轮询**：任意平台可用。
 - **视频缩略图**需要 `PATH` 中有 `ffmpeg`（`ffprobe` 可选，缺失时自动回退用 `ffmpeg` 解析时长）。
 

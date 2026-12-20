@@ -43,7 +43,7 @@ sources win.
 
 | Capability | Windows | macOS / Linux |
 | --- | --- | --- |
-| `get_wallpapers` scanning | ✅ implemented in v0.1.1 | ❌ `UnsupportedPlatformError` |
+| `get_wallpapers` scanning | ✅ implemented in v0.1.2 | ❌ `UnsupportedPlatformError` |
 | `reverse_wallpapers`, `filter_wallpapers`, `export_wallpapers` | ✅ | ✅ |
 | `make_video_thumbnail` | ✅ | ✅ |
 | `open_workshop_item`, `wait_for_workshop_item` | ✅ | ✅ |
@@ -96,7 +96,7 @@ cargo add local-wallpapers
 [dependencies]
 local-wallpapers = { path = "./packages/rust" }
 # core only, without thumbnails:
-# local-wallpapers = { version = "0.1.1", default-features = false }
+# local-wallpapers = { version = "0.1.2", default-features = false }
 ```
 
 The `thumbnail` feature is enabled by default.
@@ -316,7 +316,7 @@ exists, and the items were actually downloaded through Steam. You can pass
 `workshop_dirs` explicitly.
 
 **Why does scanning fail on macOS / Linux?**
-v0.1.1 only implements the Windows scanner. Helpers, thumbnails and workshop
+v0.1.2 only implements the Windows scanner. Helpers, thumbnails and workshop
 polling work everywhere.
 
 **`ffmpeg not found in PATH`?**

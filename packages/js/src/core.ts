@@ -349,7 +349,7 @@ function sortedRecord(map: Map<string, string>): Record<string, string> {
 export function getWallpapers(options: WallpaperOptions = {}): Record<string, string> {
   if (process.platform !== "win32") {
     throw new UnsupportedPlatformError(
-      `wallpaper scanning is only implemented for Windows in v0.1.1 (current platform: ${process.platform})`,
+      `wallpaper scanning is only implemented for Windows in v0.1.2 (current platform: ${process.platform})`,
     );
   }
   ensureWallpaperOptions(options);

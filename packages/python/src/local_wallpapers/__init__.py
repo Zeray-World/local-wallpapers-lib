@@ -18,7 +18,7 @@ from .options import ThumbnailOptions, WallpaperOptions
 from .thumbnail import make_video_thumbnail
 from .workshop import open_workshop_item, wait_for_workshop_item, workshop_url
 
-__version__ = "0.1.1"
+__version__ = "0.1.2"
 
 __all__ = [
     "DEVELOPER_TEXT",

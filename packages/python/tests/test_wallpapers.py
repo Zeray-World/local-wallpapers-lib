@@ -20,7 +20,7 @@ from local_wallpapers import (
 
 FIXTURES = Path(__file__).resolve().parents[3] / "shared" / "fixtures"
 WINDOWS_ONLY = pytest.mark.skipif(
-    sys.platform != "win32", reason="get_wallpapers 在 v0.1.1 仅实现 Windows"
+    sys.platform != "win32", reason="get_wallpapers 在 v0.1.2 仅实现 Windows"
 )
 
 
