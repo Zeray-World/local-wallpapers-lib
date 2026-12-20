@@ -87,6 +87,17 @@ def test_corrupt_video_raises(tmp_path):
 
 
 @requires_ffmpeg
+@requires_ffmpeg
+def test_ffprobe_fallback_uses_ffmpeg(tmp_path):
+    video = make_video(tmp_path / "clip.mp4", 2.0)
+    broken_ffprobe = tmp_path / "fake-ffprobe.exe"
+    broken_ffprobe.write_bytes(b"not an executable")
+    thumbnail = make_video_thumbnail(
+        str(video), ThumbnailOptions(ffprobe_path=str(broken_ffprobe))
+    )
+    assert Path(thumbnail).is_file()
+
+
 def test_invalid_video_path_raises():
     with pytest.raises(WallpaperError):
         make_video_thumbnail(None)  # type: ignore[arg-type]

@@ -146,10 +146,11 @@ Full rules (naming, collisions, sorting, errors, options) live in
 
 ## Platform support
 
-- **Scanning (`get_wallpapers`)**: Windows in v0.1.0. Other platforms raise
+- **Scanning (`get_wallpapers`)**: Windows in v0.1.1. Other platforms raise
   `UnsupportedPlatformError`.
 - **Dictionary helpers, thumbnails and workshop polling**: any platform.
-- **Video thumbnails** require `ffmpeg` and `ffprobe` in `PATH`.
+- **Video thumbnails** require `ffmpeg` in `PATH` (`ffprobe` is optional and
+  falls back to parsing `ffmpeg` output).
 
 ## Development
 

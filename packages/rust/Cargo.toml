@@ -1,13 +1,12 @@
 [package]
 name = "local-wallpapers"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 description = "Scan local wallpapers on this machine and return a {name: absolute_path} dictionary."
 license = "MIT"
 authors = ["Zeray"]
 readme = "README.md"
-repository = "https://github.com/Zeray-World/local-wallpapers"
-homepage = "https://github.com/Zeray-World/local-wallpapers"
+repository = "https://github.com/Zeray-World/local-wallpapers-lib"
 documentation = "https://docs.rs/local-wallpapers"
 rust-version = "1.79"
 keywords = ["wallpaper", "wallpaper-engine", "windows", "desktop", "spotlight"]

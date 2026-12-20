@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import subprocess
 from typing import Optional
@@ -11,15 +12,16 @@ from .errors import ThumbnailError
 from .options import ThumbnailOptions
 
 _PROCESS_TIMEOUT = 120
+_FFMPEG_DURATION_RE = re.compile(r"Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)")
 
 
-def _find_tool(explicit: Optional[str], name: str) -> str:
+def _find_tool(explicit: Optional[str], name: str, required: bool = True) -> Optional[str]:
     if explicit:
         if os.path.isfile(explicit):
             return explicit
         raise ThumbnailError(f"{name} not found: {explicit}")
     found = shutil.which(name)
-    if not found:
+    if not found and required:
         raise ThumbnailError(
             f"{name} not found in PATH; install ffmpeg or set {name}_path explicitly"
         )
@@ -40,7 +42,7 @@ def _run(command, what: str):
         raise ThumbnailError(f"failed to run {what}: {exc}") from exc
 
 
-def _probe_duration(ffprobe: str, video: str) -> float:
+def _duration_from_ffprobe(ffprobe: str, video: str) -> float:
     proc = _run(
         [
             ffprobe,
@@ -65,6 +67,30 @@ def _probe_duration(ffprobe: str, video: str) -> float:
     if not duration > 0:
         raise ThumbnailError(f"invalid video duration for {video}: {duration}")
     return duration
+
+
+def _duration_from_ffmpeg(ffmpeg: str, video: str) -> float:
+    """ffprobe 不可用或失败时，从 `ffmpeg -i` 的 stderr 里解析时长。"""
+    proc = _run([ffmpeg, "-nostdin", "-hide_banner", "-i", video], "ffmpeg")
+    match = _FFMPEG_DURATION_RE.search(proc.stderr or "")
+    if not match:
+        lines = [line.strip() for line in (proc.stderr or "").splitlines() if line.strip()]
+        detail = lines[-1] if lines else "unknown error"
+        raise ThumbnailError(f"could not read a valid duration from {video}: {detail}")
+    hours, minutes, seconds = (float(part) for part in match.groups())
+    duration = hours * 3600 + minutes * 60 + seconds
+    if not duration > 0:
+        raise ThumbnailError(f"invalid video duration for {video}: {duration}")
+    return duration
+
+
+def _probe_duration(ffprobe: Optional[str], ffmpeg: str, video: str) -> float:
+    if ffprobe is not None:
+        try:
+            return _duration_from_ffprobe(ffprobe, video)
+        except ThumbnailError:
+            pass  # ffprobe 不可用或解析失败时回退到 ffmpeg 自带信息
+    return _duration_from_ffmpeg(ffmpeg, video)
 
 
 def _capture(ffmpeg: str, video: str, output: str, timestamp: float) -> None:
@@ -93,6 +119,9 @@ def _capture(ffmpeg: str, video: str, output: str, timestamp: float) -> None:
         raise ThumbnailError(f"ffmpeg failed for {video}: {detail}")
     if not os.path.isfile(output) or os.path.getsize(output) == 0:
         raise ThumbnailError(f"ffmpeg produced no thumbnail for {video}")
+    with open(output, "rb") as fh:
+        if fh.read(3) != b"\xff\xd8\xff":
+            raise ThumbnailError(f"ffmpeg output is not a valid JPEG for {video}")
 
 
 def make_video_thumbnail(video_path: str, options: Optional[ThumbnailOptions] = None) -> str:
@@ -104,7 +133,8 @@ def make_video_thumbnail(video_path: str, options: Optional[ThumbnailOptions] = 
         raise ThumbnailError(f"video not found: {video}")
 
     ffmpeg = _find_tool(opts.ffmpeg_path, "ffmpeg")
-    ffprobe = _find_tool(opts.ffprobe_path, "ffprobe")
+    # ffprobe 是可选的：没有时回退到 ffmpeg 解析时长
+    ffprobe = _find_tool(opts.ffprobe_path, "ffprobe", required=False)
 
     if opts.output_path:
         output = os.path.abspath(opts.output_path)
@@ -118,7 +148,7 @@ def make_video_thumbnail(video_path: str, options: Optional[ThumbnailOptions] = 
         )
     os.makedirs(os.path.dirname(output), exist_ok=True)
 
-    duration = _probe_duration(ffprobe, video)
+    duration = _probe_duration(ffprobe, ffmpeg, video)
     timestamp = 0.0 if duration < 1.0 else min(duration * 0.1, 5.0)
     try:
         try:

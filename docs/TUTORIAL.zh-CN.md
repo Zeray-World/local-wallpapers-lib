@@ -42,7 +42,7 @@
 
 | 能力 | Windows | macOS / Linux |
 | --- | --- | --- |
-| `get_wallpapers` 扫描 | ✅ v0.1.0 完整实现 | ❌ 抛出 `UnsupportedPlatformError` |
+| `get_wallpapers` 扫描 | ✅ v0.1.1 完整实现 | ❌ 抛出 `UnsupportedPlatformError` |
 | `reverse_wallpapers` / `filter_wallpapers` / `export_wallpapers` | ✅ | ✅ |
 | `make_video_thumbnail` | ✅ | ✅ |
 | `open_workshop_item` / `wait_for_workshop_item` | ✅ | ✅（打开链接用系统默认方式） |
@@ -110,7 +110,7 @@ local-wallpapers = { path = "./packages/rust" }
 - 默认开启 `thumbnail` feature（`make_video_thumbnail`）。只要核心功能可以关闭：
 
 ```toml
-local-wallpapers = { version = "0.1.0", default-features = false }
+local-wallpapers = { version = "0.1.1", default-features = false }
 ```
 
 ---
@@ -382,7 +382,7 @@ let exported = export_wallpapers(&wallpapers, "./my_wallpapers", ExportMode::Cop
 
 ### 4.5 `make_video_thumbnail` / `makeVideoThumbnail`
 
-**作用**：调用系统 `ffmpeg` / `ffprobe`，为视频生成一张 JPG 缩略图，返回输出文件的绝对路径。
+**作用**：调用系统 `ffmpeg`（`ffprobe` 可选），为视频生成一张 JPG 缩略图，返回输出文件的绝对路径。
 
 **参数**：
 
@@ -391,19 +391,20 @@ let exported = export_wallpapers(&wallpapers, "./my_wallpapers", ExportMode::Cop
 | `output_path` | `outputPath` | `<视频目录>/<视频名>.thumbnail.jpg` | 输出 JPG 路径 |
 | `overwrite` | `overwrite` | `false` | 是否允许覆盖已存在的输出文件 |
 | `ffmpeg_path` | `ffmpegPath` | `PATH` 中的 `ffmpeg` | ffmpeg 可执行文件 |
-| `ffprobe_path` | `ffprobePath` | `PATH` 中的 `ffprobe` | ffprobe 可执行文件 |
+| `ffprobe_path` | `ffprobePath` | `PATH` 中的 `ffprobe`（可缺失） | 可选；缺失或失败时回退用 `ffmpeg` 解析时长 |
 
 **行为**：
 
-1. 视频不存在、视频损坏、缺少 `ffmpeg` / `ffprobe` → 报错（`ThumbnailError` / `Error::Thumbnail`）。
-2. 用 `ffprobe` 读取时长；时长无效或 ≤ 0 → 报错。
+1. 视频不存在、视频损坏、缺少 `ffmpeg` → 报错（`ThumbnailError` / `Error::Thumbnail`）；`ffprobe` 缺失或失败不算错误。
+2. 用 `ffprobe` 读取时长；`ffprobe` 不可用或失败时从 `ffmpeg -i` 的 `Duration:` 行解析；时长无效或 ≤ 0 → 报错。
 3. 截帧时间点：时长 `< 1s` 取第 `0` 秒；否则取 `min(时长 × 10%, 5s)`。
 4. 输出文件已存在且 `overwrite=false` → 报错；输出目录不存在会自动创建。
 5. 实际执行：
    `ffmpeg -nostdin -hide_banner -loglevel error -y -ss <时间点> -i <视频> -frames:v 1 -q:v 2 <输出>`
    （时间点保留 3 位小数）。
 6. 时间点 > 0 时若失败，会在第 0 秒重试一次；仍失败则清理残留文件并报错。
-7. 返回输出 JPG 的绝对路径。
+7. 每次 `ffmpeg` / `ffprobe` 调用有 120 秒超时；输出文件会校验 JPEG 魔数（`FF D8 FF`），空文件、非 JPEG 或超时同样视为失败并清理残留。
+8. 返回输出 JPG 的绝对路径。
 
 Python：
 
@@ -532,7 +533,7 @@ workshop/.../2000000001/  → "img0 (2000000001)"   # 标题也是 img0
 为什么调用 `ffmpeg` 命令行而不是绑定原生媒体库？
 
 - 三种语言行为完全一致，不引入大型原生依赖，不拖累核心扫描。
-- 用户只需保证 `PATH` 里有 `ffmpeg` 和 `ffprobe`。
+- 用户只需保证 `PATH` 里有 `ffmpeg`（`ffprobe` 可选，缺失时自动回退解析时长）。
 
 ### 6.1 安装 ffmpeg
 
@@ -568,7 +569,7 @@ ffprobe -version
 
 - 核心扫描、反转、筛选、导出**完全不需要** ffmpeg。
 - Rust 可以用 `default-features = false` 彻底去掉缩略图模块。
-- 也可以不装到 `PATH`，通过 `ffmpeg_path` / `ffprobe_path` 显式指定可执行文件路径。
+- 也可以不装到 `PATH`，通过 `ffmpeg_path` / `ffprobe_path` 显式指定可执行文件路径（`ffprobe_path` 可选）。
 
 ### 6.3 时间点选择策略
 
@@ -665,10 +666,10 @@ extra_dirs        = [root/extra]
 确认 Steam 安装在默认位置或已写入注册表，并且 `steamapps\workshop\content\431960` 存在。也可以显式传 `workshop_dirs`。注意工坊条目必须先通过 Steam 下载到本地才会被扫描到。
 
 **Q2：为什么 `get_wallpapers()` 在 macOS / Linux 报 `UnsupportedPlatformError`？**
-v0.1.0 的扫描只实现了 Windows。反转、筛选、导出、缩略图、工坊轮询在任意平台都可用。
+v0.1.1 的扫描只实现了 Windows。反转、筛选、导出、缩略图、工坊轮询在任意平台都可用。
 
 **Q3：缩略图报 `ffmpeg not found in PATH`？**
-安装 ffmpeg 并确保 `ffmpeg`、`ffprobe` 都在 `PATH` 中，或者通过 `ffmpeg_path` / `ffprobe_path` 指定完整路径。
+安装 ffmpeg 并确保 `ffmpeg` 在 `PATH` 中（`ffprobe` 可选，缺失时会自动回退用 `ffmpeg` 解析时长），或者通过 `ffmpeg_path` / `ffprobe_path` 指定完整路径。
 
 **Q4：桌面壁纸和系统壁纸同名怎么办？**
 同一路径只收集一次（桌面优先）；不同路径同名时自动追加父目录名区分，见 5.2。
@@ -808,8 +809,8 @@ python scripts/release.py --publish --target python
 `.github/workflows/publish.yml` 在推送 `v*` 标签时触发，依次发布三个渠道：
 
 ```bash
-git tag v0.1.0
-git push origin v0.1.0
+git tag v0.1.1
+git push origin v0.1.1
 ```
 
 需要在 GitHub 仓库配置：
@@ -855,10 +856,10 @@ local_wallpaper_Developer();
 
 ```text
 作者:Zeray
-github项目地址:https://github.com/Zeray-World/local-wallpapers
+github项目地址:https://github.com/Zeray-World/local-wallpapers-lib
 ```
 
-- 返回值为字符串 `"作者:Zeray\ngithub项目地址:https://github.com/Zeray-World/local-wallpapers"`（末尾没有换行），便于测试捕获与比对。
+- 返回值为字符串 `"作者:Zeray\ngithub项目地址:https://github.com/Zeray-World/local-wallpapers-lib"`（末尾没有换行），便于测试捕获与比对。
 - 它**不影响任何核心功能**：不读写文件、不联网、不改变任何状态，只是打印两行文字。
 - 函数名严格保留 `local_wallpaper_Developer`（Rust 侧用 `#[allow(non_snake_case)]`），不为了命名风格改掉这个小彩蛋。
 

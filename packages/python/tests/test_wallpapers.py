@@ -20,7 +20,7 @@ from local_wallpapers import (
 
 FIXTURES = Path(__file__).resolve().parents[3] / "shared" / "fixtures"
 WINDOWS_ONLY = pytest.mark.skipif(
-    sys.platform != "win32", reason="get_wallpapers 在 v0.1.0 仅实现 Windows"
+    sys.platform != "win32", reason="get_wallpapers 在 v0.1.1 仅实现 Windows"
 )
 
 
@@ -236,5 +236,5 @@ def test_invalid_arguments_raise_wallpaper_error(tmp_path):
 def test_easter_egg(capsys):
     returned = local_wallpaper_Developer()
     captured = capsys.readouterr()
-    assert returned == "作者:Zeray\ngithub项目地址:https://github.com/Zeray-World/local-wallpapers"
-    assert captured.out == "作者:Zeray\ngithub项目地址:https://github.com/Zeray-World/local-wallpapers\n"
+    assert returned == "作者:Zeray\ngithub项目地址:https://github.com/Zeray-World/local-wallpapers-lib"
+    assert captured.out == "作者:Zeray\ngithub项目地址:https://github.com/Zeray-World/local-wallpapers-lib\n"

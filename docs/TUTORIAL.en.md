@@ -43,7 +43,7 @@ sources win.
 
 | Capability | Windows | macOS / Linux |
 | --- | --- | --- |
-| `get_wallpapers` scanning | ✅ implemented in v0.1.0 | ❌ `UnsupportedPlatformError` |
+| `get_wallpapers` scanning | ✅ implemented in v0.1.1 | ❌ `UnsupportedPlatformError` |
 | `reverse_wallpapers`, `filter_wallpapers`, `export_wallpapers` | ✅ | ✅ |
 | `make_video_thumbnail` | ✅ | ✅ |
 | `open_workshop_item`, `wait_for_workshop_item` | ✅ | ✅ |
@@ -96,7 +96,7 @@ cargo add local-wallpapers
 [dependencies]
 local-wallpapers = { path = "./packages/rust" }
 # core only, without thumbnails:
-# local-wallpapers = { version = "0.1.0", default-features = false }
+# local-wallpapers = { version = "0.1.1", default-features = false }
 ```
 
 The `thumbnail` feature is enabled by default.
@@ -206,9 +206,11 @@ let videos = filter_wallpapers(&wallpapers, &Filter::new().source("workshop").ex
 
 Options: `output_path` / `outputPath` (default
 `<video_dir>/<video_stem>.thumbnail.jpg`), `overwrite` (default `false`),
-`ffmpeg_path` / `ffmpegPath`, `ffprobe_path` / `ffprobePath`.
+`ffmpeg_path` / `ffmpegPath` (required tool), `ffprobe_path` / `ffprobePath`
+(optional; falls back to parsing `ffmpeg` output).
 
-Behaviour: probes duration with `ffprobe`; captures at `0s` for videos shorter
+Behaviour: probes duration with `ffprobe`, falling back to the `Duration:` line
+of `ffmpeg -i` when ffprobe is missing or fails; captures at `0s` for videos shorter
 than 1 second, otherwise `min(duration * 10%, 5s)`; runs
 
 ```
@@ -216,8 +218,9 @@ ffmpeg -nostdin -hide_banner -loglevel error -y -ss <ts> -i <video> -frames:v 1 
 ```
 
 retries once at `0s` if the first attempt fails, removes partial output and
-raises `ThumbnailError` / `Error::Thumbnail` on failure. Returns the absolute
-output path.
+raises `ThumbnailError` / `Error::Thumbnail` on failure. Each ffmpeg/ffprobe
+run has a 120-second timeout, and the output must start with the JPEG magic
+`FF D8 FF`. Returns the absolute output path.
 
 ### 4.6 Workshop helpers
 
@@ -252,7 +255,7 @@ output path.
 
 ## 6. Video thumbnails and ffmpeg
 
-Install ffmpeg so that `ffmpeg` and `ffprobe` are on `PATH`:
+Install ffmpeg so that `ffmpeg` is on `PATH` (`ffprobe` is optional):
 
 ```powershell
 winget install Gyan.FFmpeg   # Windows
@@ -313,11 +316,11 @@ exists, and the items were actually downloaded through Steam. You can pass
 `workshop_dirs` explicitly.
 
 **Why does scanning fail on macOS / Linux?**
-v0.1.0 only implements the Windows scanner. Helpers, thumbnails and workshop
+v0.1.1 only implements the Windows scanner. Helpers, thumbnails and workshop
 polling work everywhere.
 
 **`ffmpeg not found in PATH`?**
-Install ffmpeg or pass `ffmpeg_path` / `ffprobe_path`.
+Install ffmpeg (and optionally ffprobe) or pass `ffmpeg_path` / `ffprobe_path`.
 
 **Why does a scene/web workshop item point to a `.jpg`?**
 Those items have no single media file, so the preview image represents them;
@@ -404,7 +407,7 @@ Calling it prints and returns:
 
 ```text
 作者:Zeray
-github项目地址:https://github.com/Zeray-World/local-wallpapers
+github项目地址:https://github.com/Zeray-World/local-wallpapers-lib
 ```
 
 ```python
@@ -422,7 +425,7 @@ use local_wallpapers::local_wallpaper_Developer;
 local_wallpaper_Developer();
 ```
 
-- The returned string is `"作者:Zeray\ngithub项目地址:https://github.com/Zeray-World/local-wallpapers"` (no trailing newline).
+- The returned string is `"作者:Zeray\ngithub项目地址:https://github.com/Zeray-World/local-wallpapers-lib"` (no trailing newline).
 - It has no effect on any core feature: no I/O, no network, no state changes.
 - The exact spelling `local_wallpaper_Developer` is kept on purpose in every
   language (Rust uses `#[allow(non_snake_case)]`).

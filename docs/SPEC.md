@@ -1,6 +1,6 @@
 # local-wallpapers Specification
 
-Version: `0.1.0`
+Version: `0.1.1`
 
 This document is the single source of truth for every language binding
 (Python, TypeScript/JavaScript, Rust). If an implementation disagrees with this
@@ -13,7 +13,7 @@ shared fixtures in `shared/fixtures/`.
 and exposes them as a simple `{name: absolute_path}` dictionary, plus small
 helpers to reverse, filter, export and preview them.
 
-- Scanning (`get_wallpapers`) is implemented for **Windows** in v0.1.0.
+- Scanning (`get_wallpapers`) is implemented for **Windows** in v0.1.1.
   Other platforms raise `UnsupportedPlatformError`.
 - Helpers that only work on a dictionary (`reverse_wallpapers`,
   `filter_wallpapers`, `export_wallpapers`) and `make_video_thumbnail` are
@@ -21,8 +21,8 @@ helpers to reverse, filter, export and preview them.
 - The library never modifies, moves or deletes wallpaper files. Only
   `export_wallpapers` writes new files, and only into the directory the caller
   passes in.
-- No runtime third-party dependencies in any binding. `ffmpeg` / `ffprobe`
-  are invoked as external processes only by `make_video_thumbnail`.
+- No runtime third-party dependencies in any binding. `ffmpeg` (and optionally
+  `ffprobe`) are invoked as external processes only by `make_video_thumbnail`.
 
 ## 2. Public API names
 
@@ -200,13 +200,14 @@ Options (all optional):
 | `output_path` / `outputPath` | `<video_dir>/<video_stem>.thumbnail.jpg` | output JPG path |
 | `overwrite` | `false` | allow replacing an existing output file |
 | `ffmpeg_path` / `ffmpegPath` | `ffmpeg` from `PATH` | ffmpeg executable |
-| `ffprobe_path` / `ffprobePath` | `ffprobe` from `PATH` | ffprobe executable |
+| `ffprobe_path` / `ffprobePath` | `ffprobe` from `PATH` if present | optional ffprobe executable; when missing or failing, duration is parsed from `ffmpeg` output |
 
 Behaviour:
 
-1. Missing video file, unreadable video, missing `ffmpeg`/`ffprobe` → `ThumbnailError`.
-2. Duration is read with `ffprobe`. Unparseable or non-positive duration →
-   `ThumbnailError`.
+1. Missing video file, unreadable video, missing `ffmpeg` → `ThumbnailError`.
+2. Duration is read with `ffprobe`; when `ffprobe` is missing or fails, it is
+   parsed from the `Duration:` line of `ffmpeg -i` output. Unparseable or
+   non-positive duration → `ThumbnailError`.
 3. Capture timestamp: `0` when duration `< 1s`, otherwise
    `min(duration * 0.1, 5s)`.
 4. If the output file exists and `overwrite` is false → `ThumbnailError`.
@@ -215,8 +216,11 @@ Behaviour:
    `ffmpeg -nostdin -hide_banner -loglevel error -y -ss <ts> -i <video> -frames:v 1 -q:v 2 <output>`
    with `<ts>` formatted with 3 decimals.
 6. If ffmpeg fails when `<ts>` > 0, retry once at `0`. Any failure (or a
-   missing/empty output) removes partial output and raises `ThumbnailError`.
-7. Returns the absolute path of the generated JPG.
+   missing/empty output, or output that does not start with the JPEG magic
+   `FF D8 FF`) removes partial output and raises `ThumbnailError`.
+7. Every `ffmpeg` / `ffprobe` invocation is limited to 120 seconds; a timeout
+   is treated as a failure.
+8. Returns the absolute path of the generated JPG.
 
 ## 8. Workshop helpers
 
@@ -238,11 +242,11 @@ Behaviour:
 
 ```
 作者:Zeray
-github项目地址:https://github.com/Zeray-World/local-wallpapers
+github项目地址:https://github.com/Zeray-World/local-wallpapers-lib
 ```
 
 The returned string is
-`"作者:Zeray\ngithub项目地址:https://github.com/Zeray-World/local-wallpapers"`
+`"作者:Zeray\ngithub项目地址:https://github.com/Zeray-World/local-wallpapers-lib"`
 (no trailing newline).
 
 ## 10. Errors

@@ -26,4 +26,4 @@ export type {
 } from "./types.js";
 export { openWorkshopItem, waitForWorkshopItem, workshopUrl } from "./workshop.js";
 
-export const version = "0.1.0";
+export const version = "0.1.1";

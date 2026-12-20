@@ -409,6 +409,6 @@ fn easter_egg_returns_developer_text() {
     assert_eq!(returned, DEVELOPER_TEXT);
     assert_eq!(
         returned,
-        "作者:Zeray\ngithub项目地址:https://github.com/Zeray-World/local-wallpapers"
+        "作者:Zeray\ngithub项目地址:https://github.com/Zeray-World/local-wallpapers-lib"
     );
 }

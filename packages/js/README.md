@@ -18,5 +18,5 @@ for (const [name, file] of Object.entries(getWallpapers())) {
 
 - Ships ESM, CommonJS and `.d.ts` type declarations from one package.
 - Zero runtime dependencies.
-- Windows scanning in v0.1.0; helpers work on any platform.
-- `makeVideoThumbnail` needs `ffmpeg` and `ffprobe` in `PATH`.
+- Windows scanning in v0.1.1; helpers work on any platform.
+- `makeVideoThumbnail` needs `ffmpeg` in `PATH` (`ffprobe` is optional).

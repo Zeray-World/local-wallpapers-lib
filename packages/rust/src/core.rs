@@ -322,7 +322,7 @@ pub fn get_wallpapers() -> Result<BTreeMap<String, String>, Error> {
 pub fn get_wallpapers_with(options: &WallpaperOptions) -> Result<BTreeMap<String, String>, Error> {
     if !cfg!(windows) {
         return Err(Error::UnsupportedPlatform(format!(
-            "wallpaper scanning is only implemented for Windows in v0.1.0 (current platform: {})",
+            "wallpaper scanning is only implemented for Windows in v0.1.1 (current platform: {})",
             std::env::consts::OS
         )));
     }

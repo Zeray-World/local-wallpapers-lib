@@ -236,9 +236,9 @@ test("easter egg prints and returns the developer text", () => {
   console.log = (...args) => lines.push(args.join(" "));
   try {
     const returned = local_wallpaper_Developer();
-    assert.equal(returned, "作者:Zeray\ngithub项目地址:https://github.com/Zeray-World/local-wallpapers");
+    assert.equal(returned, "作者:Zeray\ngithub项目地址:https://github.com/Zeray-World/local-wallpapers-lib");
   } finally {
     console.log = original;
   }
-  assert.deepEqual(lines, ["作者:Zeray\ngithub项目地址:https://github.com/Zeray-World/local-wallpapers"]);
+  assert.deepEqual(lines, ["作者:Zeray\ngithub项目地址:https://github.com/Zeray-World/local-wallpapers-lib"]);
 });

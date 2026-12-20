@@ -1,16 +1,16 @@
 {
   "name": "local-wallpapers",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Scan local wallpapers on this machine and return a {name: absolute_path} dictionary.",
   "license": "MIT",
   "author": "Zeray",
-  "homepage": "https://github.com/Zeray-World/local-wallpapers#readme",
+  "homepage": "https://github.com/Zeray-World/local-wallpapers-lib#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Zeray-World/local-wallpapers.git"
+    "url": "git+https://github.com/Zeray-World/local-wallpapers-lib.git"
   },
   "bugs": {
-    "url": "https://github.com/Zeray-World/local-wallpapers/issues"
+    "url": "https://github.com/Zeray-World/local-wallpapers-lib/issues"
   },
   "type": "module",
   "main": "./dist/cjs/index.js",

@@ -261,7 +261,7 @@ def get_wallpapers(options: Optional[WallpaperOptions] = None) -> Dict[str, str]
     """扫描本机壁纸，返回按名称升序排列的 {壁纸名: 绝对路径} 字典。"""
     if sys.platform != "win32":
         raise UnsupportedPlatformError(
-            f"wallpaper scanning is only implemented for Windows in v0.1.0 "
+            f"wallpaper scanning is only implemented for Windows in v0.1.1 "
             f"(current platform: {sys.platform})"
         )
     _require_options(options, WallpaperOptions)

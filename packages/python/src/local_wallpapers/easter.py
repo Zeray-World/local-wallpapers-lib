@@ -1,7 +1,7 @@
 """作者彩蛋。"""
 from __future__ import annotations
 
-DEVELOPER_TEXT = "作者:Zeray\ngithub项目地址:https://github.com/Zeray-World/local-wallpapers"
+DEVELOPER_TEXT = "作者:Zeray\ngithub项目地址:https://github.com/Zeray-World/local-wallpapers-lib"
 
 
 def local_wallpaper_Developer() -> str:

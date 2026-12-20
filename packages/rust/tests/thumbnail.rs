@@ -105,6 +105,26 @@ fn custom_output_creates_parents() {
 }
 
 #[test]
+fn falls_back_to_ffmpeg_when_ffprobe_is_broken() {
+    if !tools_available() {
+        eprintln!("skip: ffmpeg/ffprobe not available");
+        return;
+    }
+    let work = temp_dir("fallback");
+    let video = work.join("clip.mp4");
+    make_video(&video, 2.0);
+    let fake_probe = work.join("fake-ffprobe.exe");
+    fs::write(&fake_probe, b"not an executable").expect("write");
+    let options = ThumbnailOptions {
+        ffprobe_path: Some(fake_probe),
+        ..Default::default()
+    };
+    let thumbnail = make_video_thumbnail(&video, Some(&options)).expect("thumbnail");
+    assert!(thumbnail.is_file());
+    let _ = fs::remove_dir_all(&work);
+}
+
+#[test]
 fn short_video_falls_back_to_start() {
     if !tools_available() {
         eprintln!("skip: ffmpeg/ffprobe not available");

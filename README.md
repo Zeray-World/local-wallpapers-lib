@@ -39,7 +39,7 @@ print(get_wallpapers())
 - **反转字典**：`reverse_wallpapers` 把 `{名: 路径}` 反转为 `{路径: 名}`，路径重复时保留排序最靠前的名字。
 - **筛选**：按关键词（匹配名称或路径）、来源（`desktop` / `system` / `spotlight` / `workshop` / `extra`）与扩展名组合筛选。
 - **导出复用**：`export_wallpapers` 把已有壁纸复制或硬链接到你自己的目录，目标已存在则跳过不覆盖，同名自动改名为 `_2`、`_3`。
-- **视频缩略图**：`make_video_thumbnail` 调用系统 `ffmpeg` / `ffprobe`，默认取视频时长 10%（最多 5 秒）生成 JPG，短视频回退第 0 秒。
+- **视频缩略图**：`make_video_thumbnail` 调用系统 `ffmpeg`（`ffprobe` 可选，缺失时自动回退解析），默认取视频时长 10%（最多 5 秒）生成 JPG，短视频回退第 0 秒；带 120 秒超时、JPEG 魔数校验、失败自动重试与残留清理。
 - **工坊引导模式**：`open_workshop_item` 唤起 Steam 官方订阅页，`wait_for_workshop_item` 轮询本地目录等待下载完成；登录与下载始终交给官方客户端，库本身不碰任何凭据。
 - **四语言一份规范**：Python、TypeScript、JavaScript（ESM + CJS + 类型声明）与 Rust 共用 `shared/fixtures` 同一套夹具与同一组断言。
 - **边界输入有明确报错**：空路径、`None` / `null`、非法超时等一律抛出带说明的参数错误，不会把文件写进当前目录或陷入死循环。
@@ -149,9 +149,9 @@ fn main() -> Result<(), local_wallpapers::Error> {
 
 ## 平台支持
 
-- **扫描（`get_wallpapers`）**：v0.1.0 仅实现 Windows，其他平台抛出 `UnsupportedPlatformError`。
+- **扫描（`get_wallpapers`）**：v0.1.1 仅实现 Windows，其他平台抛出 `UnsupportedPlatformError`。
 - **字典辅助函数、缩略图、工坊轮询**：任意平台可用。
-- **视频缩略图**需要 `PATH` 中有 `ffmpeg` 与 `ffprobe`。
+- **视频缩略图**需要 `PATH` 中有 `ffmpeg`（`ffprobe` 可选，缺失时自动回退用 `ffmpeg` 解析时长）。
 
 ## 本地开发
 

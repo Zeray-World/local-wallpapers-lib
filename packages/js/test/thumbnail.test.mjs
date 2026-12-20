@@ -71,6 +71,15 @@ test("custom output path creates parents", { skip }, () => {
   assert.equal(fs.existsSync(output), true);
 });
 
+test("falls back to ffmpeg when ffprobe is broken", { skip }, () => {
+  const work = tempDir();
+  const video = makeVideo(path.join(work, "clip.mp4"), 2.0);
+  const fakeProbe = path.join(work, "fake-ffprobe.exe");
+  fs.writeFileSync(fakeProbe, "not an executable");
+  const thumbnail = makeVideoThumbnail(video, { ffprobePath: fakeProbe });
+  assert.equal(fs.existsSync(thumbnail), true);
+});
+
 test("short video falls back to start", { skip }, () => {
   const work = tempDir();
   const video = makeVideo(path.join(work, "short.mp4"), 0.5);

@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const pkg = require("../dist/cjs/index.js");
 
 test("CommonJS require exposes the same API", () => {
-  assert.equal(pkg.version, "0.1.0");
+  assert.equal(pkg.version, "0.1.1");
   for (const name of [
     "getWallpapers",
     "reverseWallpapers",

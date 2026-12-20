@@ -12,5 +12,5 @@ for name, path in get_wallpapers().items():
 ```
 
 - Zero third-party runtime dependencies.
-- Windows scanning in v0.1.0; helpers work on any platform.
-- `make_video_thumbnail` needs `ffmpeg` and `ffprobe` in `PATH`.
+- Windows scanning in v0.1.1; helpers work on any platform.
+- `make_video_thumbnail` needs `ffmpeg` in `PATH` (`ffprobe` is optional).
